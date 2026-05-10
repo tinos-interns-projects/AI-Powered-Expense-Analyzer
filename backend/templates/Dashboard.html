@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Expense Dashboard</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f7fb;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        .form-box, .card-container, .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .cards {
+            display: flex;
+            gap: 15px;
+        }
+
+        .card {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .income { background: #4CAF50; }
+        .expense { background: #f44336; }
+        .savings { background: #2196F3; }
+
+        canvas {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>💰 AI Expense Dashboard</h2>
+
+<!-- FORM -->
+<div class="form-box">
+    <h3>Add Expense / Income</h3>
+
+    <form onsubmit="addExpense(event)">
+        <input type="text" id="title" placeholder="Title" required>
+        <input type="number" id="amount" placeholder="Amount" required>
+        <input type="text" id="category" placeholder="Category (food/salary)" required>
+        <input type="date" id="date" required>
+        <button type="submit">Add</button>
+    </form>
+</div>
+
+<!-- CARDS -->
+<div class="card-container">
+    <div class="cards">
+        <div class="card income">
+            <h4>Income</h4>
+            <p id="income">0</p>
+        </div>
+
+        <div class="card expense">
+            <h4>Expense</h4>
+            <p id="expense">0</p>
+        </div>
+
+        <div class="card savings">
+            <h4>Savings</h4>
+            <p id="savings">0</p>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS -->
+<div class="chart-container">
+    <h3>Category Breakdown</h3>
+    <canvas id="pieChart"></canvas>
+</div>
+
+<div class="chart-container">
+    <h3>Monthly Trend</h3>
+    <canvas id="barChart"></canvas>
+</div>
+
+<script>
+
+// 🔥 SHOW UPLOAD RESULT ON LOAD
+window.onload = function () {
+
+    let uploadResult = localStorage.getItem("upload_result");
+
+    if (uploadResult) {
+        let data = JSON.parse(uploadResult);
+
+        alert("📂 CSV Uploaded\nSaved: " + data.saved + "\nSkipped: " + data.skipped);
+
+        localStorage.removeItem("upload_result");
+    }
+
+    loadData();  // already exists
+};
+
+</script>
+</body>
+</html>

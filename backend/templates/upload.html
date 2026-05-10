@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload CSV</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f7fb;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 400px;
+            margin: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #1976D2;
+        }
+
+        input {
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Upload CSV</h2>
+
+    <form id="uploadForm">
+        <input type="file" id="fileInput" accept=".csv" required><br><br>
+        <button type="submit">Upload</button>
+    </form>
+
+    <p id="result"></p>
+
+    <br>
+    <a href="/dashboard/">Back</a>
+</div>
+
+<script>
+
+document.getElementById("uploadForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    let file = document.getElementById("fileInput").files[0];
+    let token = localStorage.getItem("token");
+
+    console.log("Uploading...");
+
+    if (!file) {
+        alert("Please select a CSV file");
+        return;
+    }
+
+    if (!token) {
+        alert("Login required");
+        window.location.href = "/";
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append("file", file);
+
+    try {
+        let res = await fetch("/api/upload-csv/", {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + token
+            },
+            body: formData
+        });
+
+        // 🔥 IMPORTANT FIX (handle HTML + JSON)
+        let text = await res.text();
+        let data;
+
+        try {
+            data = JSON.parse(text);
+        } catch {
+            console.error("Server returned HTML:", text);
+            alert("❌ Server Error (Check Django terminal)");
+            return;
+        }
+
+        console.log("Response:", data);
+
+        if (res.status === 200) {
+
+            // ✅ Save result
+            localStorage.setItem("upload_result", JSON.stringify(data));
+
+            // ✅ Show success message briefly
+            document.getElementById("result").innerText =
+                "Uploaded! Saved: " + data.saved + ", Skipped: " + data.skipped;
+
+            // ✅ Redirect after short delay
+            setTimeout(() => {
+                window.location.href = "/dashboard/";
+            }, 1000);
+
+        } else {
+            document.getElementById("result").innerText =
+                "❌ Error: " + JSON.stringify(data);
+        }
+
+    } catch (err) {
+        console.error("Fetch error:", err);
+        alert("Upload failed ❌");
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Signup</title>
+</head>
+<body>
+
+<h2>Signup</h2>
+
+<form id="signupForm">
+    <input type="text" id="username" placeholder="Username"><br><br>
+    <input type="email" id="email" placeholder="Email"><br><br>
+    <input type="password" id="password" placeholder="Password"><br><br>
+    <input type="password" id="confirm_password" placeholder="Confirm Password"><br><br>
+    <button type="submit">Signup</button>
+</form>
+
+<p id="msg"></p>
+
+<script>
+document.getElementById("signupForm").onsubmit = async function(e){
+    e.preventDefault();
+
+    let res = await fetch("/api/signup/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            username: username.value,
+            email: email.value,
+            password: password.value,
+            confirm_password: confirm_password.value
+        })
+    });
+
+    let data = await res.json();
+    document.getElementById("msg").innerText = data.message || data.error;
+}
+</script>
+
+</body>
+</html>
